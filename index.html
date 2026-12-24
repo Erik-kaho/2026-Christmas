@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#170d22">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>A Little Gift</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: #fff1e8;
+      font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      background:
+        radial-gradient(ellipse 70% 48% at 50% 26%, #54284d 0%, #2b173b 37%, #130d25 70%, #07050f 100%);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .9;
+      background-image:
+        radial-gradient(circle at 11% 16%, rgba(255,232,228,.85) 0 1.2px, transparent 2px),
+        radial-gradient(circle at 89% 13%, rgba(255,230,224,.8) 0 1.7px, transparent 2.5px),
+        radial-gradient(circle at 24% 35%, rgba(255,221,233,.6) 0 1px, transparent 1.8px),
+        radial-gradient(circle at 84% 40%, rgba(255,232,216,.7) 0 1.3px, transparent 2.1px),
+        radial-gradient(circle at 8% 67%, rgba(255,221,235,.75) 0 1.6px, transparent 2.4px),
+        radial-gradient(circle at 93% 70%, rgba(255,234,213,.7) 0 1.1px, transparent 1.9px),
+        radial-gradient(circle at 18% 86%, rgba(255,222,234,.5) 0 1.2px, transparent 2px),
+        radial-gradient(circle at 82% 86%, rgba(255,232,220,.45) 0 1.5px, transparent 2.2px);
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -15% -30% 32%;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 24% 38%, rgba(255,117,174,.2), transparent 48%),
+        radial-gradient(ellipse at 79% 30%, rgba(255,197,158,.14), transparent 44%);
+      filter: blur(8px);
+    }
+    .gate {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 440px);
+      padding: 30px 28px;
+      text-align: center;
+    }
+    .ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .ornament i {
+      display: block;
+      width: 34px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,222,199,.66));
+    }
+    .ornament i:last-child { transform: scaleX(-1); }
+    .ornament b { color: #f6d39d; font-size: 12px; font-weight: 400; text-shadow: 0 0 14px rgba(255,188,168,.7); }
+    .eyebrow {
+      margin: 0;
+      color: #e8c38d;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .34em;
+      text-indent: .34em;
+    }
+    h1 {
+      margin: 14px 0 0;
+      color: #fff1e6;
+      font-family: "Songti SC", "STSong", "SimSun", serif;
+      font-size: clamp(38px, 10vw, 48px);
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: .06em;
+      text-indent: .06em;
+      text-shadow: 0 8px 32px rgba(0, 0, 0, .36);
+    }
+    .sub {
+      margin: 13px 0 0;
+      color: #e0c7d6;
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: .08em;
+      line-height: 1.8;
+    }
+    form { margin-top: 28px; }
+    label.sr-only {
+      position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+    input {
+      display: block;
+      width: 100%;
+      height: 52px;
+      margin: 0;
+      padding: 0 20px;
+      border: 1px solid rgba(255, 220, 207, .28);
+      border-radius: 16px;
+      color: #fff4ec;
+      font-family: inherit;
+      font-size: 16px;
+      letter-spacing: .035em;
+      text-align: center;
+      background: rgba(255, 244, 237, .07);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+    }
+    input::placeholder { color: rgba(255, 232, 226, .4); letter-spacing: .06em; }
+    input:focus {
+      border-color: rgba(255, 224, 204, .68);
+      background: rgba(255, 244, 237, .1);
+      box-shadow: 0 0 0 3px rgba(255, 180, 200, .11);
+    }
+    button[type="submit"] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 50px;
+      margin-top: 14px;
+      padding: 0 24px;
+      border: 1px solid rgba(255, 242, 236, .58);
+      border-radius: 999px;
+      color: #321523;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .18em;
+      text-indent: .18em;
+      background: linear-gradient(135deg, #ffeadf 0%, #f8c6c0 52%, #e5a2ba 100%);
+      box-shadow: 0 12px 34px rgba(231, 143, 173, .28), inset 0 1px 0 rgba(255, 255, 255, .68);
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: transform .2s ease, filter .2s ease, opacity .2s ease;
+    }
+    button[type="submit"]:hover { filter: brightness(1.04); }
+    button[type="submit"]:active { transform: scale(.975); }
+    button[type="submit"]:disabled { cursor: wait; opacity: .72; }
+    button[type="submit"]:focus-visible, input:focus-visible { outline: 2px solid #fff1e4; outline-offset: 3px; }
+    .error {
+      min-height: 22px;
+      margin: 14px 0 0;
+      color: #ffc2c8;
+      font-size: 12px;
+      line-height: 1.7;
+      letter-spacing: .04em;
+    }
+    .privacy {
+      margin: 22px 0 0;
+      color: rgba(233, 207, 217, .48);
+      font-size: 10px;
+      line-height: 1.7;
+      letter-spacing: .06em;
+    }
+    .loading-dots::after {
+      content: "";
+      display: inline-block;
+      width: 1.1em;
+      text-align: left;
+      animation: dots 1.2s steps(4, end) infinite;
+    }
+    @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+    @media (max-height: 620px) {
+      .gate { padding-top: 18px; padding-bottom: 18px; }
+      .ornament { margin-bottom: 12px; }
+      h1 { margin-top: 10px; font-size: 38px; }
+      .sub { margin-top: 9px; }
+      form { margin-top: 20px; }
+      .privacy { margin-top: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="gate">
+    <div class="ornament" aria-hidden="true"><i></i><b>✦</b><i></i></div>
+    <p class="eyebrow">A LITTLE GIFT</p>
+    <h1>只给你看</h1>
+    <p class="sub">输入只属于我们的口令</p>
+    <form id="gate-form" novalidate>
+      <label class="sr-only" for="passphrase">口令</label>
+      <input id="passphrase" name="passphrase" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="我们的口令" required>
+      <button id="submit" type="submit">进入</button>
+    </form>
+    <p id="gate-error" class="error" role="alert" aria-live="polite"></p>
+    <p class="privacy">只在这台设备上本地解密 · 不会上传或保存口令</p>
+  </main>
+  <noscript><p style="position:fixed;left:0;right:0;bottom:24px;text-align:center;color:#ffe1db">请启用 JavaScript 后重新打开。</p></noscript>
+  <script>
+    (function () {
+      'use strict';
+      var ITERATIONS = 600000;
+      var MAGIC = 'XMASP1';
+      var form = document.getElementById('gate-form');
+      var input = document.getElementById('passphrase');
+      var button = document.getElementById('submit');
+      var error = document.getElementById('gate-error');
+      var busy = false;
+      var subtle = window.crypto && window.crypto.subtle;
+
+      function fail(message) {
+        busy = false;
+        button.disabled = false;
+        button.classList.remove('loading-dots');
+        button.textContent = '进入';
+        error.textContent = message;
+      }
+
+      function decodeBase64(text) {
+        var binary = atob(text);
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return bytes;
+      }
+
+      async function decrypt(buffer, passphrase) {
+        var magic = '';
+        for (var i = 0; i < MAGIC.length; i++) magic += String.fromCharCode(buffer[i]);
+        if (magic !== MAGIC || buffer.length < 34 || buffer[6] !== 1) throw new Error('payload');
+        var salt = buffer.slice(7, 23);
+        var iv = buffer.slice(23, 35);
+        var ciphertext = buffer.slice(35);
+        var material = await subtle.importKey(
+          'raw',
+          new TextEncoder().encode(passphrase.normalize('NFKC')),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+        var key = await subtle.deriveKey(
+          { name: 'PBKDF2', salt: salt, iterations: ITERATIONS, hash: 'SHA-256' },
+          material,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+        return await subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ciphertext);
+      }
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        if (busy) return;
+        error.textContent = '';
+        if (!subtle) {
+          error.textContent = '当前浏览器不支持本地解密，请换用新版微信或 Chrome / Safari 打开。';
+          return;
+        }
+        var passphrase = input.value;
+        if (!passphrase) {
+          error.textContent = '先输入口令。';
+          input.focus();
+          return;
+        }
+        busy = true;
+        button.disabled = true;
+        button.classList.add('loading-dots');
+        button.textContent = '正在打开';
+        try {
+          var response = await fetch('payload.bin', { cache: 'no-store' });
+          if (!response.ok) throw new Error('network');
+          var plain = await decrypt(new Uint8Array(await response.arrayBuffer()), passphrase);
+          input.value = '';
+          var html = new TextDecoder('utf-8').decode(plain);
+          var objectUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+
+          // Normally the Blob page replaces this gate. If an in-app browser
+          // blocks Blob navigation, mount the decoded page in a full-screen
+          // iframe instead (same decrypted HTML, no extra network request).
+          var mounted = false;
+          var mountTimer = setTimeout(function () {
+            if (mounted) return;
+            mounted = true;
+            var frame = document.createElement('iframe');
+            frame.setAttribute('title', '圣诞礼物');
+            frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:#07050f;z-index:99';
+            frame.srcdoc = html;
+            document.body.appendChild(frame);
+          }, 1800);
+          window.addEventListener('pagehide', function () { clearTimeout(mountTimer); }, { once: true });
+          window.location.replace(objectUrl);
+        } catch (err) {
+          if (err && err.name === 'OperationError') fail('口令不对，再想想。');
+          else if (err && err.message === 'network') fail('网络不太好，稍后再试。');
+          else fail('暂时打不开，请稍后再试。');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
