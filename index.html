@@ -211,6 +211,8 @@
       'use strict';
       var ITERATIONS = 600000;
       var MAGIC = 'XMASP1';
+      var PAYLOAD_URL = 'payload.bin?v=1fb404cfe4dc';
+      var MIRROR_URL = '';
       var form = document.getElementById('gate-form');
       var input = document.getElementById('passphrase');
       var button = document.getElementById('submit');
@@ -226,11 +228,47 @@
         error.textContent = message;
       }
 
-      function decodeBase64(text) {
-        var binary = atob(text);
-        var bytes = new Uint8Array(binary.length);
-        for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-        return bytes;
+      function downloadAny(urls, onProgress) {
+        return new Promise(function (resolve, reject) {
+          if (!urls.length) { reject(new Error('network')); return; }
+          var settled = false;
+          var pending = urls.length;
+          var bestProgress = 0;
+          var lastError = 'network';
+          var requests = [];
+          function failOne(reason) {
+            if (settled) return;
+            pending--;
+            lastError = reason;
+            if (pending <= 0) reject(new Error(lastError));
+          }
+          urls.forEach(function (url) {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', url, true);
+            xhr.responseType = 'arraybuffer';
+            xhr.timeout = 300000;
+            xhr.onprogress = function (event) {
+              if (settled || !event.lengthComputable || !event.total) return;
+              var fraction = event.loaded / event.total;
+              if (fraction > bestProgress) { bestProgress = fraction; onProgress(fraction); }
+            };
+            xhr.onload = function () {
+              if (settled) return;
+              if (xhr.status >= 200 && xhr.status < 300 && xhr.response) {
+                settled = true;
+                requests.forEach(function (other) {
+                  if (other !== xhr) { try { other.abort(); } catch (err) {} }
+                });
+                resolve(new Uint8Array(xhr.response));
+              } else failOne('network');
+            };
+            xhr.onerror = function () { failOne('network'); };
+            xhr.ontimeout = function () { failOne('timeout'); };
+            xhr.onabort = function () { failOne('network'); };
+            requests.push(xhr);
+            xhr.send();
+          });
+        });
       }
 
       async function decrypt(buffer, passphrase) {
@@ -273,34 +311,46 @@
         }
         busy = true;
         button.disabled = true;
-        button.classList.add('loading-dots');
-        button.textContent = '正在打开';
+        button.textContent = '正在连接…';
         try {
-          var response = await fetch('payload.bin', { cache: 'no-store' });
-          if (!response.ok) throw new Error('network');
-          var plain = await decrypt(new Uint8Array(await response.arrayBuffer()), passphrase);
+          var sources = [];
+          if (MIRROR_URL) sources.push(MIRROR_URL);
+          sources.push(PAYLOAD_URL);
+          var buffer = await downloadAny(sources, function (fraction) {
+            button.textContent = '正在打开 ' + Math.max(1, Math.min(99, Math.round(fraction * 100))) + '%';
+          });
+          button.textContent = '正在解密…';
+          var plain = await decrypt(buffer, passphrase);
           input.value = '';
+          button.textContent = '正在打开…';
           var html = new TextDecoder('utf-8').decode(plain);
-          var objectUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
 
-          // Normally the Blob page replaces this gate. If an in-app browser
-          // blocks Blob navigation, mount the decoded page in a full-screen
-          // iframe instead (same decrypted HTML, no extra network request).
-          var mounted = false;
-          var mountTimer = setTimeout(function () {
-            if (mounted) return;
-            mounted = true;
-            var frame = document.createElement('iframe');
-            frame.setAttribute('title', '圣诞礼物');
-            frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:#07050f;z-index:99';
-            frame.srcdoc = html;
-            document.body.appendChild(frame);
-          }, 1800);
-          window.addEventListener('pagehide', function () { clearTimeout(mountTimer); }, { once: true });
-          window.location.replace(objectUrl);
+          // Keep the gate as the top-level page and mount the decrypted gift
+          // in a same-origin iframe. Safari / WeChat on iPhone can stall on
+          // top-level Blob navigation; srcdoc does not need a navigation at all.
+          var frame = document.createElement('iframe');
+          frame.id = 'gift-frame';
+          frame.title = '圣诞礼物';
+          frame.setAttribute('allow', 'autoplay; fullscreen');
+          frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:#07050f;z-index:99';
+          var frameLoaded = false;
+          frame.onload = function () {
+            frameLoaded = true;
+            frame.dataset.loaded = '1';
+            button.textContent = '已打开';
+          };
+          frame.srcdoc = html;
+          document.body.appendChild(frame);
+          setTimeout(function () {
+            if (frameLoaded) return;
+            try {
+              frame.src = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+            } catch (err) {}
+          }, 3500);
         } catch (err) {
           if (err && err.name === 'OperationError') fail('口令不对，再想想。');
-          else if (err && err.message === 'network') fail('网络不太好，稍后再试。');
+          else if (err && err.message === 'timeout') fail('网络有点慢，密文还没下载完。请稍后再试。');
+          else if (err && err.message === 'network') fail('网络连接中断了，请检查网络后再试。');
           else fail('暂时打不开，请稍后再试。');
         }
       });
